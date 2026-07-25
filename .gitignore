@@ -23,6 +23,12 @@ venv/
 .DS_Store
 Thumbs.db
 
+# Internal engineering cognition files
+internals/
+
+# Third-party dependency patches
+patches/
+
 # Database (SQLite)
 *.db
 *.sqlite3
