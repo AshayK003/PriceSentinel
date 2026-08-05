@@ -9,7 +9,13 @@ SequenceMatcher from stdlib difflib, no npm packages needed.
 
 import difflib
 import re
+from typing import TypeAlias
+
 from bs4 import BeautifulSoup
+
+DiffSegment: TypeAlias = dict[str, str]
+DiffSegments: TypeAlias = list[DiffSegment]
+
 
 
 def _extract_by_selector(html: str, selector: str) -> str:
@@ -25,7 +31,7 @@ def _tagify(html: str) -> list[str]:
     return re.split(r'(<[^>]+>)', html)
 
 
-def diff_text(old: str, new: str, selector: str | None = None) -> list[dict]:
+def diff_text(old: str, new: str, selector: str | None = None) -> DiffSegments:
     """
     Compare two HTML strings and return a list of diff segments.
 
@@ -40,7 +46,7 @@ def diff_text(old: str, new: str, selector: str | None = None) -> list[dict]:
     new_tokens = _tagify(new)
 
     matcher = difflib.SequenceMatcher(None, old_tokens, new_tokens)
-    result: list[dict] = []
+    result: DiffSegments = []
 
     for op, i1, i2, j1, j2 in matcher.get_opcodes():
         if op == "equal":
@@ -66,7 +72,7 @@ def diff_text(old: str, new: str, selector: str | None = None) -> list[dict]:
     return result
 
 
-def has_meaningful_change(diff: list[dict]) -> bool:
+def has_meaningful_change(diff: DiffSegments) -> bool:
     """Heuristic: ignore diffs that only change whitespace/non-visible chars."""
     adds = [s for s in diff if s["type"] == "added" and s["text"].strip()]
     rems = [s for s in diff if s["type"] == "removed" and s["text"].strip()]
